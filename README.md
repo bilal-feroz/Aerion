@@ -201,7 +201,7 @@ python -m pytest tests -q
 
 140 tests, none of which needs an API key or spends anything. They cover the input checks (wrong columns, semicolon files, decimal commas, non-numbers, out-of-range values), the model service, every tool, the agent loop end to end, the team of agents in each stock situation (short, plenty, none anywhere, stock system down, model down), approvals, changed decisions and their work orders, parts requests, one typed record going through the team, the HTTP API, the simulator (same seed, same fleet; every value inside the schema; labels that match the failures), the pieces of the training run, and the numbers quoted in this page against what the training run measured. The Claude integration is tested by pointing the real Anthropic SDK at a fake endpoint, which checks the exact request the app sends and how it reads the replies. The tests take their expected numbers from the artifacts, so they keep holding when the data is generated again and the model retrained.
 
-GitHub Actions runs the suite on every push, then builds the Docker image, starts it and runs the self-check inside the container (`.github/workflows/tests.yml`).
+GitHub Actions runs the suite and the self-check on every push. A second job builds the Docker image, starts it and runs the self-check inside the container (`.github/workflows/tests.yml`).
 
 ### Run without Docker
 
