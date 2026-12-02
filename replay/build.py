@@ -151,6 +151,8 @@ def copy_pages(build: str) -> None:
     shutil.copytree(WEB / "js", OUT / "js")
     (OUT / "js" / "api.js").write_text(STAND_IN.read_text(encoding="utf-8").replace("__BUILD__", build), encoding="utf-8", newline="\n")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")            # GitHub Pages: serve the files as they are
+    # A hosting tool may leave a local token file next to the pages when the folder is linked to a project.
+    (OUT / ".vercelignore").write_text("\n".join([".env*", ".gitignore", ""]), encoding="utf-8")
 
 
 def main() -> None:
