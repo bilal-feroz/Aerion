@@ -333,8 +333,8 @@ export function mountHolo(root, d, { tour = true } = {}) {
   function label(anchor, fx, fy, title, text, color, right = false) {
     const p = project(anchor);
     if (!p) return;
-    const size = Math.max(9.5, Math.min(14.5, W / 46)), pad = size * 0.8;
-    g.font = `700 ${size}px "Cascadia Mono", "Cascadia Code", ui-monospace, Consolas, monospace`;
+    const size = Math.max(11, Math.min(14, W / 46)), pad = size * 0.8;
+    g.font = `600 ${size}px "Cascadia Mono", "Cascadia Code", ui-monospace, Consolas, monospace`;
     const lines = [title, ...wrap(text, W * (W < 560 ? 0.42 : 0.3))];
     const wide = Math.max(...lines.map((l) => g.measureText(l).width)) + pad * 2.2, high = lines.length * size * 1.48 + pad * 1.3;
     const x = right ? Math.max(8, Math.min(W - wide - 8, W * fx - wide)) : Math.max(8, Math.min(W - wide - 8, W * fx)), y = Math.max(8, Math.min(H - high - 40, H * fy));
@@ -503,16 +503,16 @@ export function mountHolo(root, d, { tour = true } = {}) {
     // the labels
     if (close < 0.5) {
       g.globalAlpha = (1 - close * 2) * (built < 1 ? Math.max(0, built * 2 - 1) : 1);
-      label([25.5, 2.6, 0], 0.035, 0.07, `AIRCRAFT · ${r.aircraft.toUpperCase()}`, "Boeing 787-8, drawn to its real dimensions", CYAN);
-      label(midAct, 0.965, 0.6, "NOSE LANDING GEAR ACTUATOR", missing ? "No prediction: key readings missing" : `${fmtRisk(r.risk)} chance of failing within 30 days`, r.color, true);
+      label([25.5, 2.6, 0], 0.035, 0.07, `Aircraft · ${r.aircraft}`, "Boeing 787-8, drawn to its real dimensions", CYAN);
+      label(midAct, 0.965, 0.6, "Nose landing gear actuator", missing ? "No prediction: key readings missing" : `${fmtRisk(r.risk)} chance of failing within 30 days`, r.color, true);
       g.globalAlpha = 1;
     } else {
       g.globalAlpha = (close - 0.5) * 2;
-      label(mix(ACT_FIX, link.seal, 0.4), 0.03, 0.06, missing ? "ACTUATOR · NO PREDICTION" : `ACTUATOR · ${fmtRisk(r.risk)} · ${r.level.toUpperCase()} RISK`,
+      label(mix(ACT_FIX, link.seal, 0.4), 0.03, 0.06, missing ? "Actuator · no prediction" : `Actuator · ${fmtRisk(r.risk)} · ${r.level} risk`,
         missing ? "Both key readings are missing. Repeat the test." : r.level === "Low" ? "No failure expected within 30 days" : r.time ? `Typically fails in ${r.time}` : "", r.color);
-      label(turn(AXLE, angle), 0.97, 0.07, `OPERATION TIME · ${r.op == null ? "NOT RECORDED" : r.opName.toUpperCase()}`,
+      label(turn(AXLE, angle), 0.97, 0.07, `Operation time · ${r.op == null ? "not recorded" : r.opName.toLowerCase()}`,
         r.op == null ? "This reading is missing" : `${cap(r.opText)}.${r.slow > 1.04 ? " Dashed: a new actuator." : ""}`, r.op == null ? GREY : r.op >= 2 ? r.color : CYAN, true);
-      label(link.seal, 0.03, 0.66, `LEAKAGE · ${r.leak == null ? "NOT RECORDED" : r.leakName.toUpperCase()}`,
+      label(link.seal, 0.03, 0.66, `Leakage · ${r.leak == null ? "not recorded" : r.leakName.toLowerCase()}`,
         r.leak == null ? "This reading is missing" : `${cap(r.leakText)}.`, r.leak == null ? GREY : r.leak >= 3 ? RED : r.leak >= 1 ? AMBER : CYAN);
       g.globalAlpha = 1;
     }
@@ -525,11 +525,11 @@ export function mountHolo(root, d, { tour = true } = {}) {
     g.fillStyle = edge; g.fillRect(0, 0, W, H);
     g.strokeStyle = rgba(CYAN, 0.55); g.lineWidth = 1.2;
     for (const [x, y, sx, sy] of [[8, 8, 1, 1], [W - 8, 8, -1, 1], [8, H - 34, 1, -1], [W - 8, H - 34, -1, -1]]) { g.beginPath(); g.moveTo(x + 14 * sx, y); g.lineTo(x, y); g.lineTo(x, y + 14 * sy); g.stroke(); }
-    const size = Math.max(9, Math.min(12, W / 56));
-    g.font = `700 ${size}px "Cascadia Mono", ui-monospace, Consolas, monospace`; g.textBaseline = "alphabetic";
+    const size = Math.max(11, Math.min(12, W / 56));
+    g.font = `600 ${size}px "Cascadia Mono", ui-monospace, Consolas, monospace`; g.textBaseline = "alphabetic";
     g.strokeStyle = rgba(CYAN, 0.35); g.lineWidth = 1; g.beginPath(); g.moveTo(10, H - 30); g.lineTo(W - 10, H - 30); g.stroke();
     g.fillStyle = rgba(r.color === CYAN ? CYAN : r.color, 0.95); g.textAlign = "right";
-    g.fillText(`${W < 560 ? "NOSE GEAR" : "B787-8 · NOSE LANDING GEAR"} · ${missing ? "NO PREDICTION" : `RISK ${fmtRisk(r.risk)}`}`, W - 12, H - 11);
+    g.fillText(`${W < 560 ? "Nose gear" : "787-8 · nose landing gear"} · ${missing ? "no prediction" : `risk ${fmtRisk(r.risk)}`}`, W - 12, H - 11);
   }
   function tick() {
     if (S.gone || !document.body.contains(canvas)) { S.gone = true; clearTimeout(timer); return; }
