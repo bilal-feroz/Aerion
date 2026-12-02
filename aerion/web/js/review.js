@@ -222,7 +222,7 @@ function renderStart() {
           <h1 class="display">Which aircraft get this week's hangar slots?</h1>
           <p class="lede">A team of AI agents reads the diagnostic records, runs our trained failure model, checks the spare parts and drafts the week's action list. You watch it happen, and nothing is carried out until you approve it.</p>
           ${sample ? `<button type="button" class="source source-main" data-r="use" data-id="${SAMPLE}">
-            <em class="source-tag">Start here</em><b>Use the sample fleet file</b>
+            <b>Use the sample fleet file</b>
             <span>${plural(sample.records, "diagnostic record")}${when ? `, ${when}` : ""}. ${cap(fileState(sample))}.</span>
             <strong class="source-cta">${touched(sample) ? "Watch the team review it" : "Start the review"}${icon("arrow")}</strong></button>` : ""}
           <div class="source-pair">
@@ -363,7 +363,7 @@ function workingView() {
   if (v.plain) {
     return `<p class="kicker">${esc(v.batch.name)}</p>
       <h1 class="display">The team is still working<span class="dots"></span></h1>
-      <p class="lede">The result opens as soon as the review is finished.</p>${trail}`;
+      <p class="lede">The result opens as soon as the review is finished</p>${trail}`;
   }
   return `${teamView(run, v.batch, v.replay)}${trail}`;
 }
@@ -393,7 +393,7 @@ function failedView() {
       : "The review ended before the failure model produced any predictions, so there is no action list.";
   return `
     <p class="kicker">${esc(v.batch.name)}</p>
-    <h1 class="display">The review could not be completed.</h1>
+    <h1 class="display">The review could not be completed</h1>
     <p class="lede">${why}</p>
     <div class="go-row">
       <button type="button" class="btn btn-primary btn-lg" data-r="review" ${v.busy ? "disabled" : ""}>Try again</button>
@@ -456,9 +456,9 @@ function evidenceOf(mine) {
 // The headline and first sentence for a file with one record: what the model said about that aircraft.
 function singleHead(d) {
   const who = esc(d.aircraft_id);
-  if (!d.scorable) return [`No prediction could be made for ${who}.`, "Both key readings, actuation time and leakage, are missing or unusable, so the model was not asked to guess."];
-  const headline = d.level === "High" ? `${who} is likely to fail within 30 days.`
-    : d.level === "Medium" ? `${who} needs watching: its risk is rising.` : `${who} is not likely to fail within 30 days.`;
+  if (!d.scorable) return [`No prediction could be made for ${who}`, "Both key readings, actuation time and leakage, are missing or unusable, so the model was not asked to guess."];
+  const headline = d.level === "High" ? `${who} is likely to fail within 30 days`
+    : d.level === "Medium" ? `${who} needs watching: its risk is rising` : `${who} is not likely to fail within 30 days`;
   const soon = d.time_left && d.level !== "Low" ? ` Actuators at this risk have typically failed in ${esc(d.time_left)}.` : "";
   return [headline, `The failure model puts the chance at <b>${fmtRisk(d.risk)}</b> (${esc(d.level)} risk). ${esc(d.reason)}.${soon}`];
 }
@@ -469,8 +469,8 @@ function paintHead() {
   const b = v.batch, L = b.levels, t = state.meta.thresholds;
   const d = one() && v.single?.scored ? v.single : null;
   const [headline, lede] = d ? singleHead(d)
-    : [L.High === 0 ? `None of the ${plural(b.records, "actuator")} is likely to fail within 30 days.`
-      : `${fmtInt(L.High)} of ${plural(b.records, "actuator")} ${L.High === 1 ? "is" : "are"} likely to fail within 30 days.`, ""];
+    : [L.High === 0 ? `None of the ${plural(b.records, "actuator")} is likely to fail within 30 days`
+      : `${fmtInt(L.High)} of ${plural(b.records, "actuator")} ${L.High === 1 ? "is" : "are"} likely to fail within 30 days`, ""];
   const stale = v.review && modelFailed(v.review)
     ? `<div class="callout callout-warn"><p><b>The latest review failed at the model call.</b> What you see below comes from the earlier review. Run it again once the failure model is back.</p></div>` : "";
   const fig = (key, value, label, note, tone = "") => `<${key ? `button type="button" data-r="filter" data-level="${key}"` : "div"} class="fig ${tone}">
@@ -496,7 +496,7 @@ function paintHead() {
   }
   // The numbers for the whole file sit lower down, next to the records they filter. The recommendation comes first.
   if ($("#whole")) $("#whole").innerHTML = `
-    <header class="sec-head"><div><h2>The whole file</h2><p>Pick a number to see those records.</p></div></header>
+    <header class="sec-head"><div><h2>The whole file</h2><p>Pick a number to see those records</p></div></header>
     <div class="figures">
       ${fig("High", fmtInt(L.High), "High risk", "Predicted to fail within 30 days", "fig-high")}
       ${fig("Medium", fmtInt(L.Medium), "Watch", `Risk ${t.medium}% to ${t.high}%`, "fig-medium")}
@@ -514,7 +514,7 @@ function paintActions() {
     const d = one() && v.single?.scored && v.single.scorable ? v.single : null;
     const calm = d && v.review ? `<p class="no-action"><b>No action is needed for this aircraft now.</b> Keep monitoring it at the normal interval.
       ${d.plans?.monitor ? `<button type="button" class="link" data-r="steps" data-kind="monitor">See what that means${icon("arrow")}</button>` : ""}</p>` : "";
-    el.innerHTML = `<header class="sec-head"><div><h2>What the team recommends</h2><p>${v.review ? "No action proposed" : "Nothing has been proposed for this file yet."}</p></div></header>
+    el.innerHTML = `<header class="sec-head"><div><h2>What the team recommends</h2><p>${v.review ? "No action proposed" : "Nothing has been proposed for this file yet"}</p></div></header>
       ${calm}${goRow(one() ? "Review this record again" : "Prepare the action list", false)}`;
     return;
   }

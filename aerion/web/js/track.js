@@ -49,7 +49,7 @@ export async function show() {
     <div class="wrap wrap-wide">
       ${subnav("model")}
       <h1 class="display display-sm">How far the failure model can be trusted</h1>
-      <p class="lede">Checked on ${fmtInt(tr.aircraft)} aircraft it never saw in training, then replayed week by week against what the data recorded next.</p>
+      <p class="lede">Checked on ${fmtInt(tr.aircraft)} aircraft it never saw in training, then replayed week by week against what the data recorded next</p>
       <div class="figures figures-5">
         ${fig(`${v.caught} of ${v.failures}`, "Failures flagged in time", "At least once in their final 30 days", "fig-ok")}
         ${fig(`${v.lead_weeks} weeks`, "Typical first warning", "Before the actuator's last record")}
@@ -59,7 +59,7 @@ export async function show() {
       </div>
       <div class="two">
         <section class="sec">
-          <header class="sec-head"><div><h2>What a risk level has meant</h2><p>From past records whose next three months are known.</p></div></header>
+          <header class="sec-head"><div><h2>What a risk level has meant</h2><p>From past records whose next three months are known</p></div></header>
           <div class="table-wrap"><table><thead><tr><th>Risk</th><th>Level</th><th>Failed within 30 days</th><th>Failed within 12 weeks</th><th>Records</th></tr></thead>
             <tbody>${state.meta.timeframe.map((b) => { const level = b.from >= state.meta.thresholds.high ? "High" : b.from >= state.meta.thresholds.medium ? "Medium" : "Low"; return `<tr>
               <td><b>${b.from}% to ${Math.min(b.to, 100)}%</b></td><td>${levelMark(level)}</td>
@@ -67,7 +67,7 @@ export async function show() {
               <td><span class="share share-${LEVEL_CLASS[level]}"><i style="width:${b.in_12_weeks}%"></i></span>${b.in_12_weeks}%</td><td>${fmtInt(b.n)}</td></tr>`; }).join("")}</tbody></table></div>
         </section>
         <section class="sec">
-          <header class="sec-head"><div><h2>How it was checked</h2><p>The numbers on this page are not training scores.</p></div></header>
+          <header class="sec-head"><div><h2>How it was checked</h2><p>The numbers on this page are not training scores</p></div></header>
           <ul class="method">
             <li><b>Data.</b> ${fmtInt(tr.rows)} weekly records from ${fmtInt(tr.aircraft)} aircraft and ${fmtInt(tr.actuators)} actuators, ${esc(fmtDate(tr.from))} to ${esc(fmtDate(tr.to))}. ${fmtInt(tr.yes_rows)} are a Yes.</li>
             <li><b>Unseen aircraft.</b> ${esc(v.method)}. Every risk in the replay below comes from a model that never saw that aircraft.</li>

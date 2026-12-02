@@ -106,7 +106,7 @@ function render() {
   repaint($("#log"), `
     ${subnav("log")}
     <h1 class="display display-sm">Everything the agent did</h1>
-    <p class="lede">Each run, step by step: what the agent decided, which tools it called with what input, and what came back.</p>
+    <p class="lede">Each run, step by step: what the agent decided, which tools it called with what input, and what came back</p>
     <div class="figures">
       <div class="fig"><b>${fmtInt(a.runs.length)}</b><span>Runs recorded</span><small>Most recent first</small></div>
       <div class="fig"><b class="fig-text">${agent.mode === "claude" ? esc(modelName(agent.model)) : "Built-in planner"}</b><span>Decides the steps</span><small>${agent.mode === "claude" ? `Effort: ${esc(agent.effort)}` : "No language model, no cost"}</small></div>
@@ -114,7 +114,7 @@ function render() {
       <div class="fig"><b>${fmtUsd(total)}</b><span>Spent in this log</span><small>Worked out from token counts</small></div>
     </div>
     <section class="sec">
-      <header class="sec-head"><div><h2>Runs</h2><p>Open a run to see every step with its exact input and output.</p></div></header>
+      <header class="sec-head"><div><h2>Runs</h2><p>Open a run to see every step with its exact input and output</p></div></header>
       ${a.runs.length ? `<div class="table-wrap"><table><thead><tr><th>When</th><th>Task</th><th>Decided by</th><th>Decisions / tool calls</th><th>Proposals</th><th>Tokens</th><th>Cost</th><th>Status</th><th></th></tr></thead>
         <tbody>${a.runs.map(row).join("")}</tbody></table></div>` : empty("Nothing has run yet", "Start a review and its steps are recorded here.", '<a class="btn" href="#review">Go to Review</a>')}
     </section>`);
