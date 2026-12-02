@@ -44,7 +44,7 @@ const PATHS = {
   pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
 };
-export const icon = (name, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name] || ""}</svg>`;
+export const icon = (name, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name] || ""}</svg>`;
 
 const MODEL_NAMES = { "claude-sonnet-5-5": "Claude Sonnet 5.5", "claude-sonnet-5": "Claude Sonnet 5", "claude-opus-5-5": "Claude Opus 5.5", "claude-haiku-5-5": "Claude Haiku 5.5", "built-in planner": "Built-in planner" };
 export const modelName = (id) => MODEL_NAMES[id] || id || "";
