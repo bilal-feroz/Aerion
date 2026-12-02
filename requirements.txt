@@ -1,0 +1,4 @@
+# Everything for working on the project: running the app, regenerating the data, retraining the model, and the tests.
+-r requirements-app.txt
+pytest==9.2.0          # the test suite
+httpx==0.28.1          # used by the API tests

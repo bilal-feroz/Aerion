@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local tooling
+.claude/
+.vercel/
+node_modules/
+
+# Secrets and what the app writes while it runs. The API key lives in .env and never goes to GitHub.
+.env
+runtime/
+
+# The built static replay of the dashboard (made by replay/build.py from a running app)
+replay/site/
+
+# Editor and OS leftovers
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
