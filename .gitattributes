@@ -1,0 +1,6 @@
+# Text files are stored with LF line endings whatever the machine they were written on, so the data files, the
+# Dockerfile and the scripts are the same bytes everywhere. The saved model is binary and is never touched.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.joblib binary
+*.png binary
