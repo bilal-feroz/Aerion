@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import threading
+import time
 
 import pandas as pd
 
@@ -45,6 +46,10 @@ class Services:
         # Starting a run, resetting a batch and removing a batch must not interleave: each checks that no run is
         # active and then acts on that, so the check and the act happen under one lock.
         self._gate = threading.RLock()
+        self._last_use = time.monotonic()
+        self._changed = False                 # something was changed since the demo was last in its starting state
+        if self.settings.demo_reset_minutes > 0:
+            threading.Thread(target=self._keep_tidy, name="demo-reset", daemon=True).start()
 
     # ------------------------------------------------------------------ status
     def agent_status(self) -> dict:
@@ -60,6 +65,47 @@ class Services:
         return {"mode": mode, "model": self.settings.model if mode == "claude" else "built-in planner", "reason": reason,
                 "spent_today_usd": round(spent, 4), "daily_limit_usd": self.settings.daily_usd_limit,
                 "run_limit_usd": self.settings.run_usd_limit, "effort": self.settings.effort}
+
+    # ------------------------------------------------------------------ a shared demo that tidies itself
+    # A hosted copy has no login: every visitor works in the same workspace. Left alone, the next visitor would find
+    # the last one's decisions, their uploads, or a simulated outage still switched on. With AERION_DEMO_RESET_MINUTES
+    # set, the workspace goes back to its starting state once nobody has used it for that long.
+    def touch(self, changed: bool = False) -> None:
+        """Someone used the workspace just now; `changed` when they did more than look."""
+        self._last_use = time.monotonic()
+        self._changed = self._changed or changed
+
+    def restore_demo(self) -> bool:
+        """The starting state: the failure model and the stock system switched on, the default stock, the sample file
+        unreviewed, and no other files. Returns False, and changes nothing, while a review is running."""
+        with self._gate:
+            if any(self.store.active_run(b.id) for b in self.batches.all()):
+                return False
+            self.model.simulated_outage = False
+            self.stock.simulated_outage = False
+            self.stock.set_levels(preset="short")
+            for batch in self.batches.all():
+                if batch.source == "sample":
+                    self.batches.clear_results(batch)
+                else:
+                    self.batches.remove(batch.id)
+                self.store.clear_batch(batch.id)
+            self._changed = False
+        return True
+
+    def tidy_if_idle(self, now: float | None = None) -> bool:
+        """Restore the demo if it was changed and has not been used for the configured time. Returns whether it did."""
+        idle = self.settings.demo_reset_minutes * 60
+        now = time.monotonic() if now is None else now
+        return bool(idle > 0 and self._changed and now - self._last_use >= idle and self.restore_demo())
+
+    def _keep_tidy(self) -> None:
+        while True:
+            time.sleep(max(5.0, min(60.0, self.settings.demo_reset_minutes * 30)))
+            try:
+                self.tidy_if_idle()
+            except Exception:      # tidying is a courtesy; it must never take the app down
+                pass
 
     # ------------------------------------------------------------------ batches
     def batch(self, batch_id: str) -> Batch:

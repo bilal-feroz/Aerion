@@ -413,3 +413,41 @@ def test_a_record_carries_the_steps_for_each_action_that_fits_it(client):
     unscored = client.get(f"/api/batches/{SAMPLE_ID}/records", params={"level": "Not scored", "limit": 1}).json()["rows"][0]
     only = client.get(f"/api/batches/{SAMPLE_ID}/records/{unscored['record_id']}").json()["plans"]
     assert set(only) == {"retest"} and "no prediction was made" in only["retest"]["steps"][0]["why"]      # nothing but a re-test fits
+
+
+# ---------------------------------------------------------------------------- a hosted demo that many people share
+def test_a_shared_demo_goes_back_to_its_starting_state_once_it_is_left_alone(settings):
+    import dataclasses
+    import time
+    from aerion.services import Services
+    svc = Services(dataclasses.replace(settings, demo_reset_minutes=30))
+    client = TestClient(create_app(svc))
+    assert client.get("/api/health").json()["demo_reset_minutes"] == 30
+    assert not svc.tidy_if_idle(time.monotonic() + 3600)                             # nothing was changed, so nothing to restore
+
+    review(client, list_size=5)                                                      # a visitor reviews, decides, uploads and breaks things
+    first = client.get(f"/api/batches/{SAMPLE_ID}/proposals").json()[0]
+    client.post(f"/api/proposals/{first['id']}/decision", json={"decision": "approved"})
+    client.post("/api/batches", files={"file": ("mine.csv", (ARTIFACTS / "sample_upload.csv").read_bytes(), "text/csv")})
+    client.post("/api/demo/outage", json={"enabled": True})
+    client.post("/api/demo/stock", json={"preset": "none", "outage": True})
+    assert len(client.get("/api/batches").json()) == 2 and len(client.get("/api/work-orders").json()) == 1
+
+    assert not svc.tidy_if_idle(time.monotonic() + 60)                               # used a minute ago: left as it is
+    for _ in range(3):
+        client.get("/api/health")                                                    # an open tab polling the status is not use
+    assert svc.tidy_if_idle(time.monotonic() + 31 * 60)                              # half an hour later it is restored
+    health, (sample,) = client.get("/api/health").json(), client.get("/api/batches").json()
+    assert health["model"]["available"] and not health["stock"]["simulated_outage"] and (health["stock"]["store"], health["stock"]["free"]) == (12, 12)
+    assert sample["id"] == SAMPLE_ID and not sample["scored"] and sample["proposals"] == {"pending": 0, "approved": 0, "rejected": 0}
+    assert client.get("/api/work-orders").json() == [] and client.get("/api/parts-requests").json() == []
+    assert all(run["archived"] for run in client.get("/api/agent/runs").json())      # what happened stays in the activity log
+    assert not svc.tidy_if_idle(time.monotonic() + 7200)                             # and it is not restored twice
+
+
+def test_a_demo_is_never_restored_under_a_running_review_or_when_the_setting_is_off(svc, settings):
+    import time
+    svc.touch(changed=True)
+    assert svc.settings.demo_reset_minutes == 0 and not svc.tidy_if_idle(time.monotonic() + 10 ** 6)     # off by default
+    svc.store.create_run("review", "busy", SAMPLE_ID, "test", "test", {})
+    assert svc.restore_demo() is False

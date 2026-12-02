@@ -65,7 +65,11 @@ def create_app(services: Services | None = None) -> FastAPI:
 
     @app.middleware("http")
     async def always_fresh(request, call_next):
-        """The browser must check for a newer page and data every time, so an update is never hidden by its cache."""
+        """The browser must check for a newer page and data every time, so an update is never hidden by its cache.
+        Every use of the API is also noted, so that a shared demo knows when it has been left alone (Services.touch)."""
+        path = request.url.path
+        if path.startswith("/api/") and path != "/api/health":         # the status poll of an open tab is not somebody using the app
+            svc.touch(changed=request.method != "GET")
         response = await call_next(request)
         response.headers.setdefault("Cache-Control", "no-cache")
         return response
@@ -81,7 +85,8 @@ def create_app(services: Services | None = None) -> FastAPI:
     # ------------------------------------------------------------------ status and reference data
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "version": __version__, "model": svc.model.info(), "agent": svc.agent_status(), "stock": svc.stock.status()}
+        return {"status": "ok", "version": __version__, "model": svc.model.info(), "agent": svc.agent_status(), "stock": svc.stock.status(),
+                "demo_reset_minutes": svc.settings.demo_reset_minutes or None}
 
     @app.get("/api/meta")
     def meta():

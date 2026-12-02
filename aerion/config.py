@@ -64,6 +64,7 @@ class Settings:
     data_dir: Path
     host: str
     port: int
+    demo_reset_minutes: float = 0.0   # a shared, hosted demo goes back to its starting state after this long unused; 0 leaves it alone
 
     @property
     def claude_enabled(self) -> bool:
@@ -92,6 +93,7 @@ def get_settings() -> Settings:
         host=os.environ.get("AERION_HOST", "127.0.0.1"),
         # A hosting platform that assigns the port does it through PORT; AERION_PORT wins when both are set.
         port=int(_number("AERION_PORT", _number("PORT", 8787))),
+        demo_reset_minutes=max(0.0, _number("AERION_DEMO_RESET_MINUTES", 0)),
     )
 
 
