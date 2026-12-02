@@ -13,6 +13,7 @@ Written by `python -m aerion.ml.train`. Every number below comes from that run, 
 - The key step is dividing the raw readings by the reference settings of their test: actuation time by (reference time x load ratio), and leakage by reference flow.
 - Not used: aircraft, actuator and record IDs, the date, and actuator age.
 - Missing readings: the trees handle them directly; the logistic part uses the training median plus a flag.
+- Each part on its own, on unseen aircraft and at the cut-off that suits it best: logistic regression F1 0.705, average precision 0.753; boosted trees F1 0.708, average precision 0.740; their weighted average F1 0.708, average precision 0.755.
 
 ## How good is it
 All scores are on aircraft the model never saw during training.

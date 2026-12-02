@@ -38,7 +38,7 @@ from .. import schema
 from ..config import ARTIFACTS, DATA, ROOT
 from . import features, validation
 from .features import GROUP, TARGET
-from .models import Blend
+from .models import Blend, BoostedTrees, LogitPoly
 
 REPORT = ROOT / "docs" / "model_report.md"
 MEDIUM = 0.10                      # Medium risk starts here; High starts at the model's Yes/No cut-off
@@ -58,6 +58,12 @@ def reading_level(values, new, failing):
     """0 Normal, 1 Slightly High, 2 High, 3 Very High; -1 when the reading is missing."""
     level = np.digitize((values - new) / (failing - new), WEAR_STEPS).astype(int)
     return np.where(np.isnan(values), -1, level)
+
+
+def at_best_cutoff(y, scores) -> dict:
+    """How a set of scores does at the cut-off that suits it best, so two models can be compared fairly."""
+    f1 = max(validation.confusion(y, scores >= cut)["f1"] for cut in np.arange(0.15, 0.61, 0.01))
+    return {"f1": float(f1), "average_precision": float(average_precision_score(y, scores)), "auc": float(roc_auc_score(y, scores))}
 
 
 def risk_bands(cutoff: float) -> list:
@@ -88,6 +94,12 @@ def build(log=print) -> dict:
     for _ in range(500):                                         # how much F1 moves from fleet to fleet
         rows = np.concatenate([rows_of[a] for a in rng.choice(names, len(names))])
         boot.append(validation.confusion(y[rows], scores[0][rows] >= cutoff)["f1"])
+
+    # The two parts of the model on their own, over the same folds as the first repeat, to show what averaging buys.
+    log("Scoring the two parts of the model on their own...")
+    alone = {"Logistic regression": at_best_cutoff(y, validation.out_of_fold(X, y, groups, repeats=1, make=LogitPoly)[0]),
+             "Boosted trees": at_best_cutoff(y, validation.out_of_fold(X, y, groups, repeats=1, make=BoostedTrees)[0]),
+             "Their weighted average": at_best_cutoff(y, scores[0])}
 
     # ---- 2. one plain split, for a figure that is easy to explain: train on four aircraft in five, test on the rest
     log("Checking once more on a plain split (a fifth of the aircraft held out)...")
@@ -239,7 +251,7 @@ def build(log=print) -> dict:
     gain = pd.Series(np.mean([m.booster_.feature_importance("gain") for m in model.parts[1].models], axis=0), index=features.TREE)
     detail = {"history_check": history_check, "queue": queue, "mean": mean, "like_mean": like_mean, "like_rows": int(like.sum()),
               "spread": float(np.std([c["f1"] for c in per_repeat])), "fleet_range": [float(v) for v in np.percentile(boot, [5, 95])],
-              "split": split, "all_best": all_best, "all_curve": all_curve, "like_curve": like_curve,
+              "split": split, "alone": alone, "all_best": all_best, "all_curve": all_curve, "like_curve": like_curve,
               "weights": weights, "gain": (gain / gain.sum()).sort_values(ascending=False),
               "yes_per_failure": float(y.sum() / max(validated["failures"], 1))}
     return {"bundle": bundle, "reference": reference, "history": history, "detail": detail}
@@ -276,6 +288,8 @@ def report(built: dict) -> str:
         "(reference time x load ratio), and leakage by reference flow.",
         "- Not used: aircraft, actuator and record IDs, the date, and actuator age.",
         "- Missing readings: the trees handle them directly; the logistic part uses the training median plus a flag.",
+        "- Each part on its own, on unseen aircraft and at the cut-off that suits it best: "
+        + "; ".join(f"{name.lower()} F1 {a['f1']:.3f}, average precision {a['average_precision']:.3f}" for name, a in d["alone"].items()) + ".",
         "",
         "## How good is it",
         "All scores are on aircraft the model never saw during training.",

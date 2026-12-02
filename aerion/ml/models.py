@@ -62,7 +62,8 @@ class BoostedTrees:
 
 class Blend:
     """The model the app runs: a weighted average of the two above. The logistic part is smooth and carries most
-    of the weight; the trees add a little ranking quality where the readings interact."""
+    of the weight. On aircraft left out of training the two score almost the same on their own, and their average
+    ranks the records better than either does alone. The training report gives the figures."""
 
     WEIGHTS = (0.75, 0.25)
 
