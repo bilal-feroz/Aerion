@@ -4,6 +4,8 @@
 
 Entry for the Zyrelyx Global AI Hackathon, December 2026. The subject is one component of one aircraft type: the hydraulic retraction actuator of the Boeing 787 nose landing gear.
 
+**Recorded replay, no install:** https://aerion-henna.vercel.app shows reviews that were run by the real agents and the trained model and then recorded. It is a static copy: approvals stay in the visitor's browser, and new reviews, uploads and questions need the full app below.
+
 | | |
 |---|---|
 | **User** | The fleet maintenance planning manager |
@@ -225,7 +227,7 @@ python -m aerion.ml.train          # validates, trains, writes aerion/artifacts/
 `docs/DEPLOY.md` has the steps. In short:
 
 - **The full app** runs anywhere a Docker image runs. The image listens on the `PORT` its host sets. `render.yaml` is a one-click Blueprint for Render, and the same image works on Railway, Fly.io, Cloud Run and Hugging Face Spaces. A hosted copy has no login and one shared workspace, so set `AERION_DEMO_RESET_MINUTES` and keep the spend limits low if you give it a key.
-- **A recorded replay** runs on any static host. `python replay/build.py --review --examples` records real reviews from a running app and writes a static copy of the dashboard that replays them, with approvals kept in the visitor's browser. `.github/workflows/replay.yml` builds it and publishes it with GitHub Pages.
+- **A recorded replay** runs on any static host. `python replay/build.py --review --examples` records real reviews from a running app and writes a static copy of the dashboard that replays them, with approvals kept in the visitor's browser. The copy at https://aerion-henna.vercel.app was deployed this way with the Vercel CLI, and `.github/workflows/replay.yml` can build and publish one with GitHub Pages.
 
 ---
 
