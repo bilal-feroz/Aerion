@@ -1,0 +1,7 @@
+# Only what the image needs goes into the build: the app (with the trained model and the code that defines its
+# classes) and the list of packages. Data, tests, notes, secrets and the virtual environment stay out.
+*
+!requirements-app.txt
+!aerion
+**/__pycache__
+**/*.pyc
