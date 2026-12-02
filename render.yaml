@@ -12,16 +12,16 @@ services:
     autoDeployTrigger: commit
     envVars:
       - key: PORT
-        value: 8787
+        value: "8787"
       - key: ANTHROPIC_API_KEY
         sync: false               # asked for once, when the Blueprint is created; leave it empty to run without a key
       - key: AERION_AGENT_MODE
         value: auto
       - key: AERION_DAILY_USD_LIMIT
-        value: 2
+        value: "2"
       - key: AERION_RUN_USD_LIMIT
-        value: 0.25
+        value: "0.25"
       # Everyone who opens a hosted copy shares one workspace. After half an hour unused it goes back to its
       # starting state, so the next visitor does not find the last one's decisions or a simulated outage left on.
       - key: AERION_DEMO_RESET_MINUTES
-        value: 30
+        value: "30"
