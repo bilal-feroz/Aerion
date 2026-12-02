@@ -1,0 +1,58 @@
+# Builds the recorded replay of the dashboard and publishes it with GitHub Pages.
+#
+# It starts the real app, lets the team of agents review the sample file and the four single-record examples
+# (with the built-in planner, so no key is needed and nothing is spent), records every step, and publishes the
+# static copy that replays them. Run it by hand from the Actions tab, once Pages is switched on for the repository
+# (Settings -> Pages -> Source: GitHub Actions).
+name: replay
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Record the reviews and build the static copy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements-app.txt
+      - name: Start the app
+        env:
+          AERION_AGENT_MODE: offline
+          AERION_PLANNER_PACE_MS: "0"
+        run: |
+          python -m aerion &
+          for attempt in $(seq 1 40); do
+            if curl -fsS http://localhost:8787/api/health > /dev/null; then break; fi
+            sleep 2
+          done
+      - name: Review the sample file and the examples, and record them
+        run: python replay/build.py --review --examples
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: replay/site
+
+  deploy:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
