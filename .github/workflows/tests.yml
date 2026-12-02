@@ -1,0 +1,50 @@
+# Runs on every push and pull request. Nothing here needs an API key or spends anything: the agents are tested with
+# the built-in planner, scripted stand-ins for Claude, and the real SDK pointed at a fake endpoint.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Test suite and self-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install the pinned packages
+        run: pip install -r requirements.txt
+      - name: Run the tests
+        run: python -m pytest tests -q
+      - name: Prove the model, the tools, the agent and the approvals work together
+        run: python -m aerion.selfcheck
+
+  docker:
+    name: Docker image builds, starts and passes its self-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker build -t aerion:ci .
+      - name: Start it and wait for the dashboard
+        run: |
+          docker run -d --name aerion -p 8787:8787 aerion:ci
+          for attempt in $(seq 1 40); do
+            if curl -fsS http://localhost:8787/api/health > health.json; then break; fi
+            sleep 2
+          done
+          cat health.json
+          grep -q '"available":true' health.json
+      - name: Run the self-check inside the container
+        run: docker exec aerion python -m aerion.selfcheck
+      - name: Show the container's log if anything failed
+        if: failure()
+        run: docker logs aerion
