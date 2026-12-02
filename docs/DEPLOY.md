@@ -96,15 +96,31 @@ with the built-in planners and publishes the result.
 
 The replay is then at `https://<user>.github.io/<repository>/`.
 
-### Vercel, Netlify or any static host
+### Vercel
 
-Upload the `replay/site/` folder as it is. With the Vercel CLI:
+The copy at https://aerion-henna.vercel.app is deployed like this, from the built folder:
 
 ```bash
-vercel deploy replay/site --prod
+cd replay/site
+vercel link --yes --project aerion      # once: creates the project and links this folder to it
+vercel git disconnect --yes             # once: see below
+vercel deploy --prod --yes              # every time the replay has been rebuilt
 ```
 
-All addresses inside the replay are relative, so it works at the root of a domain or in a sub-folder.
+Two things `vercel link` does on its own are worth undoing:
+
+- **It connects the GitHub repository to the project.** Every push would then make Vercel build the repository,
+  which has no page at its root, and put that in place of the replay. The replay is built on your machine from
+  a running app, so the project should only ever receive `replay/site/`. `vercel git disconnect` turns the
+  automatic builds off.
+- **It writes a `.env.local` with a token into the folder.** A static site has no use for it. `replay/build.py`
+  clears the folder on every build, keeping only the `.vercel` link, and writes a `.vercelignore` so that no
+  such file is ever uploaded.
+
+### Netlify or any other static host
+
+Upload the `replay/site/` folder as it is. All addresses inside the replay are relative, so it works at the root
+of a domain or in a sub-folder.
 
 ## Before sharing a link
 
