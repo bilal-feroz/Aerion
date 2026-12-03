@@ -4,7 +4,7 @@
 
 Entry for the Zyrelyx Global AI Hackathon, December 2026. The subject is one component of one aircraft type: the hydraulic retraction actuator of the Boeing 787 nose landing gear.
 
-**Recorded replay, no install:** https://aerion-henna.vercel.app shows reviews that were run by the real agents and the trained model and then recorded. It is a static copy: approvals stay in the visitor's browser, and new reviews, uploads and questions need the full app below.
+**Recorded replay, no install:** https://aerion-henna.vercel.app shows reviews that were run for real and then recorded step by step: Claude Sonnet 5.5 decided each agent's steps and wrote the summaries, and the trained model made the predictions. It is a static copy: approvals stay in the visitor's browser, and new reviews, uploads and questions need the full app below.
 
 | | |
 |---|---|
@@ -47,7 +47,16 @@ Then open `.env` and put the key after `ANTHROPIC_API_KEY=`. The file is ignored
 
 Two more settings exist for tuning and are not in the Compose file: `AERION_MAX_STEPS` (default 12 decisions per run) and `AERION_PLANNER_PACE_MS` (default 450, the pause between the built-in planner's steps so they can be followed on screen; the planner itself answers instantly).
 
-**What a run costs.** Tools return short summaries, never the records themselves, and the system prompt and tool list are fixed and cached, so each request to Claude is small. The four agents share one spend limit per run, checked before every paid call. Every run's tokens and cost are shown in the **Agent activity log**.
+**What a run costs with a key** (measured on 3 Dec 2026, Sonnet 5.5, medium effort, the 2,000-record sample; these are the runs the recorded replay shows):
+
+| Run | Tool calls | Time | Cost |
+|---|---|---|---|
+| Review by the whole team, 25-action list, stock short | 11 | 40 s | $0.06 |
+| One typed record that needs a repair, reviewed by the whole team | 7 | 15 s | $0.02 |
+| One typed record with a reading missing | 4 | 13 s | $0.01 |
+| One typed record that needs nothing | 3 | 7 s | $0.01 |
+
+Tools return short summaries, never the records themselves, and the system prompt and tool list are fixed and cached, so each request to Claude is small: 70% of the input of the team review above was read from the prompt cache. The four agents share one spend limit per run, checked before every paid call. Every run's tokens and cost are shown in the **Agent activity log**.
 
 ### 3. Build and start
 
@@ -86,7 +95,7 @@ Then in the dashboard:
 1. The start screen asks **"Which aircraft get this week's hangar slots?"**. On its right, a short example of a review plays in a loop, so you can see what the team does before you start. Click **Start the review** in the **Use the sample fleet file** card. The file holds 2,000 diagnostic records, one per aircraft. The review starts at once (a file that was reviewed before opens on a replay of its last review instead, and the button then reads *Watch the team review it*).
 2. **Watch the team work.** The screen has two layers that move together. Above, the planner, the orchestrator, the Risk, Stock and Supply agents and the failure model are boxes joined by wires. Every message of the run travels along its wire as an arrow from the sender to the receiver, with a small label of what is being sent: the task, the tool call (`run_failure_model`, `check_stock`, ...), the result coming back, the report, the summary. Below, the same messages change your fleet: every aircraft is a dot, the failure model colours and ranks them, the 25 most urgent move onto this week's list, spare parts come off the shelf, and the missing ones are requested from the supply department. **The conversation** on the right lists every message with what came back. Nothing is scripted: each message is a logged step of the run, and each dot is a record of the file (point at one to see which aircraft it is and its risk).
    Under the picture are **Pause**, **next message**, the speed, and a bar with one segment per message. **Every step and tool call** underneath shows the exact inputs and outputs.
-3. The result reads **"176 of 2,000 actuators are likely to fail within 30 days"**, with 25 actions (22 repairs and 3 repeat tests) and one parts request waiting for a decision. **Watch the team at work** at the top replays the review: there you can also step back, click any message or any segment of the bar to jump to it, click an agent to pick out its messages, and click a dot to open that aircraft's record.
+3. The result reads **"176 of 2,000 actuators are likely to fail within 30 days"**, with 25 actions and one parts request waiting for a decision. The built-in planner fills the list with 22 repairs and keeps 3 places for repeat tests on records that could not be scored; with a key, Claude chooses for itself, and in the recorded replay it proposed 25 repairs. **Watch the team at work** at the top replays the review: there you can also step back, click any message or any segment of the bar to jump to it, click an agent to pick out its messages, and click a dot to open that aircraft's record.
 4. Click an aircraft in the list to see why: the risk, the readings compared with a new actuator, what adds to the risk, and how similar records ended in the training data. **Suggested next step** in that panel opens the planner's steps for that action: what to do, by when, and why. The steps are written by fixed rules from the model's own result, not generated.
    At the top of the panel is a **hologram** of the Boeing 787 and its nose landing gear. It is drawn from this record's own readings: the retraction actuator is coloured by the risk level, fluid drips at the seal when the leakage reading is high, and the gear swings slower than the outline of a new actuator when the operation time is slow. **Aircraft** and **Actuator** switch between the whole aircraft and the close-up, **Enlarge** opens it in a window, and it can be dragged and zoomed. It is an illustration on a Boeing 787-8 outline, not a scan, and says so.
 5. Click **Decide** on an action. A small window shows three facts (the risk, why, and where the spare part comes from) and two buttons. **Approve** creates a simulated work order `WO-SIM-0001`, which appears under **Work orders**. **Reject** asks **Are you sure?** once, says what it means (no work order, and the risk the aircraft stays at), and then rejects; no reason is asked. *Approve all* asks first and says how many repairs have no part yet. Nothing is created before you approve.
