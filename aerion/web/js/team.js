@@ -612,7 +612,9 @@ export function mount(run, batch, { onDone, onSeek, onPick, loadRows, replay = f
         await sleep(120);
         continue;
       }
-      try { await play(m); } catch (err) { console.error(err); /* a step of the picture must never stop the review from showing */ }
+      // A step of the picture must never stop the review from showing. One that fails after the reader has left
+      // the screen only failed because its elements are gone, so it is not worth a line in the console.
+      try { await play(m); } catch (err) { if (!T.dead) console.error(err); }
       T.at++;
       if (m.kind === "final") break;
     }
