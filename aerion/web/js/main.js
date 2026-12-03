@@ -1,6 +1,6 @@
 // Start-up, shared state, the top bar, and moving between pages.
 import { api } from "./api.js";
-import { $, esc, toast } from "./ui.js";
+import { $, esc, modelName, toast } from "./ui.js";
 import * as review from "./review.js";
 import * as pages from "./pages.js";
 import * as track from "./track.js";
@@ -26,6 +26,23 @@ const MARK = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect wid
   <path d="M12.3 17.6h7.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>`;
 
 export const currentBatch = () => state.batches.find((b) => b.id === state.batchId) || null;
+
+// What decided the agents' steps in the reviews a recorded replay shows. The replay is built with this fact taken
+// from the recorded runs themselves, so it can never claim a language model that did not run.
+function recordedBy(agent) {
+  const predictions = "The trained failure model made every prediction.";
+  if (agent?.mode === "claude") {
+    const name = modelName(agent.model);
+    return { short: name, long: `${name} decided each agent's steps and wrote the summaries, and the trained failure model made the predictions.`,
+      tip: `${name} decided each agent's steps and wrote the summaries. ${predictions}` };
+  }
+  if (agent?.mode === "mixed") {
+    return { short: "Claude, then built-in planner", long: "Claude began deciding the agents' steps and their built-in planners finished the work, and the trained failure model made the predictions.",
+      tip: `Claude began deciding the agents' steps, and their built-in planners finished the work. ${predictions}` };
+  }
+  return { short: "built-in planner", long: "the agents' built-in planners decided the steps, with no language model, and the trained failure model made the predictions.",
+    tip: `The agents' built-in planners decided the steps. No language model was used. ${predictions}` };
+}
 
 export async function refreshStatus() {
   try {
@@ -67,7 +84,7 @@ export function renderTop() {
         ${link("model", "Model and log", "#model")}
       </nav>
       <div class="top-right">
-        ${api.isPublic ? `<span class="status is-ok" data-tip="Recorded replay|The failure model and the agents ran these reviews for real, and each step was recorded.|This copy replays them. It does not run the model or the agents."><i></i>Recorded reviews by the real agents</span>` : `
+        ${api.isPublic ? `<span class="status is-ok" data-tip="Recorded replay|${esc(recordedBy(agent).tip)}|This copy replays those runs. It does not run the model or the agents itself."><i></i>Recorded reviews · ${esc(recordedBy(agent).short)}</span>` : `
         <span class="status ${model?.available ? "is-ok" : "is-bad"}" data-tip="Failure model|${esc(modelTip)}"><i></i>${modelText}</span>
         <span class="status ${agent?.mode === "claude" ? "is-ok" : "is-idle"}" data-tip="Agent|${esc(agentTip)}"><i></i>${agent?.mode === "claude" ? "Agents ready" : "Built-in planner"}</span>
         <details class="menu" id="demo-menu" ${wasOpen ? "open" : ""}>
@@ -96,8 +113,8 @@ function renderBanner() {
   const model = state.health?.model;
   let html = "";
   if (api.isPublic) {
-    html = `<div class="banner banner-public"><span><b>Recorded replay.</b> These reviews were run by the real agents and the trained model, then recorded. Your approvals stay in this browser.
-      New reviews, uploads and questions need the full app.</span>
+    html = `<div class="banner banner-public"><span><b>Recorded replay.</b> These reviews were run for real and then recorded: ${esc(recordedBy(state.health?.agent).long)}
+      Your approvals stay in this browser. New reviews, uploads and questions need the full app.</span>
       <button type="button" class="btn btn-sm" data-action="public-reset">Reset my decisions</button></div>`;
   } else if (model?.simulated_outage) {
     html = `<div class="banner banner-warn"><span><b>Simulated model outage is on.</b> Every call to the failure model will fail until you switch it off.</span>

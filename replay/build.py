@@ -216,6 +216,17 @@ def main() -> None:
     build = datetime.now(timezone.utc).strftime("%Y%m%d%H%M")
     copy_pages(build)
 
+    # What the replay says ran its reviews comes from the recorded runs themselves, not from how the app happened
+    # to be configured at the time: Claude only if every recorded run was decided by Claude from start to finish.
+    recorded = [r for d in exported for r in d["runs_list"] if r["kind"] == "review"]
+    modes = {r["mode"] for r in recorded}
+    if modes == {"claude"}:
+        health["agent"].update(mode="claude", model=recorded[0]["model"], reason=None)
+    elif modes == {"built-in planner"}:
+        health["agent"].update(mode="offline", model="built-in planner", reason=None)
+    else:
+        health["agent"].update(mode="mixed", model="Claude, then built-in planner", reason=None)
+    print(f"  recorded reviews were decided by: {', '.join(sorted(modes))}")
     health["agent"]["spent_today_usd"] = 0
     health["demo_reset_minutes"] = None
     core = {"build": build, "health": health, "meta": call("GET", "/api/meta"), "batches": [d["batch"] for d in exported],
