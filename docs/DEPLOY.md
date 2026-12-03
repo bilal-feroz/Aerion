@@ -84,7 +84,9 @@ python replay/build.py --review --examples        # in another: reviews the samp
 ```
 
 With no key the reviews are run by the built-in planners. With a key in `.env` they are run by Claude and the
-replay shows Claude's own steps and summaries; that costs a few cents.
+replay shows Claude's own steps and summaries; recording the sample file and the four examples cost about 11
+cents in all. The replay says on screen which of the two decided the steps, and it takes that from the recorded
+runs themselves, so it cannot claim a language model that did not run.
 
 ### GitHub Pages
 
